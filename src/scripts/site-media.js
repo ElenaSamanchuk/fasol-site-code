@@ -62,15 +62,15 @@ const fresh = (name, desk = '50% 50%', phone = desk) => ({ src: `./img/client-20
 const room = (n, pos = '50% 50%') => ({ src: sectionPhoto(n), desk: pos, phone: pos })
 
 const p17 = (name, desk = '50% 50%', phone = desk, fit = false) => ({ src: `./img/client-20261117/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}${name}.webp`, desk, phone, fit })
+
+const p30 = (name, desk = '50% 50%', phone = desk) => ({ src: `./img/client-20261130/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}${name}.webp`, desk, phone })
+
+const p02 = (name, desk = '50% 50%', phone = desk) => ({ src: `./img/client-20261202/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}${name}.webp`, desk, phone })
 export const barFrames = [
+  p02('bar-view-guitar', '50% 55%', '40% 50%'),
+  p30('bar-glasses', '50% 50%', '50% 50%'),
   p17('bar-counter-4120', '50% 55%', '35% 50%'),
-  p17('cocktails-1', '50% 50%', '50% 50%', true),
-  p17('bar-counter-4115', '50% 60%', '50% 55%'),
-  p17('cocktails-2', '50% 50%', '50% 50%', true),
-  p17('bar-counter-4121', '50% 60%', '50% 55%'),
-  p17('cocktails-3', '50% 50%', '50% 50%', true),
-  p17('cocktails-4', '50% 50%', '50% 50%', true),
-  p17('cocktails-5', '50% 50%', '50% 50%', true),
+  p30('bar-shaker', '50% 50%', '50% 50%'),
 ]
 
 export const kidsFrames = [

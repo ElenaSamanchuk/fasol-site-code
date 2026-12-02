@@ -253,7 +253,7 @@ photoImage.addEventListener('click', event => {
 
 const menuPlate = root.querySelector('#menu .fs-menu-plate')
 
-const menuPlateFrames = [...['main', 'lunch', 'breakfast'].map(name => `./img/client-20261117/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}menu-${name}.webp`), `./img/client-20261119/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}menu-dessert.webp`].map(src => asset(src))
+const menuPlateFrames = ['main', 'lunch', 'breakfast'].map(name => `./img/client-20261130/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}menu-${name}.webp`).map(src => asset(src))
 menuPlate.querySelector('img').src = menuPlateFrames[0]
 const plateFront = menuPlate.querySelector('img'), plateNext = plateFront.cloneNode()
 let plateIndex = 0, plateBusy = false, plateVisible = false
@@ -371,7 +371,7 @@ function dishBody(card, item, extra) {
   textBox.append(desc); card.append(textBox)
   const nutrition = dishNutrition(item.nutrition)
 
-  if (nutrition) { nutrition.prepend(node('span', 'fs-dish-kbju-title', 'Пищевая ценность и вес')); card.append(nutrition) }
+  if (nutrition) { nutrition.prepend(node('span', 'fs-dish-kbju-title', 'Пищевая ценность на\u00a0порцию')); card.append(nutrition) }
   const row = node('div', 'fs-dish-row'); row.append(...extra); card.append(row)
 }
 function renderCatalog(data, type, takeaway = false) {

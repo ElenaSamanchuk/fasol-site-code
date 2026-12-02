@@ -15,7 +15,7 @@ const reducedMotion = matchMedia('(prefers-reduced-motion: reduce)')
 
 export const menuTitles = { breakfast: 'Завтраки', lunch: 'Домашние обеды', main: 'Основное меню' }
 
-const menuImages = Object.fromEntries(['breakfast', 'lunch', 'main'].map(name => [name, `./img/client-20261117/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}menu-${name}.webp`]))
+const menuImages = Object.fromEntries(['breakfast', 'lunch', 'main'].map(name => [name, `./img/client-20261130/${matchMedia('(max-width:600px)').matches ? 'm/' : ''}menu-${name}.webp`]))
 
 function preloadMenuImages() {
   if (navigator.connection?.saveData) return
