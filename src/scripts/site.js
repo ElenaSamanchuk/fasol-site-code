@@ -88,9 +88,9 @@ const photoTouches = new Set()
 let photoPan = null, photoPanMoved = false
 const photoAlbums = {
 
-  interior: { title: 'Интерьер ресторана', codes: [3825, 3817, 3818, 3819, 3820, 3823, 3824, 3826, 3827, 3828, 3830, 3831, 3832, 3833] },
-  terrace: { title: 'Летняя терраса', codes: [3836, 3837, 3838] },
-  kids: { title: 'Для детей: комната и стульчики', codes: [3816, 3822, 3829, 3834] },
+  interior: { title: 'Интерьер ресторана', codes: [3825, 3827, 3826, 3823, 3832] },
+  terrace: { title: 'Летняя терраса', codes: ['./img/client-20261130/terrace-facade.webp', './img/client-20261130/terrace-inside.webp'] },
+  kids: { title: 'Для детей: комната и стульчики', codes: ['kids-1-kover', 'kids-2-tv', 'kids-3-bluda', 'kids-4-stulchik'].map(n => `./img/client-20261203/${n}.webp`) },
 }
 root.querySelectorAll('#interior .fs-gallery [data-photo]').forEach((button, index) => {
   const key = ['interior', 'terrace', 'kids'][index], album = photoAlbums[key]
@@ -121,7 +121,8 @@ function renderPhoto(direction = 0) {
   if (!current) return
   const isAlbum = photoAlbum.length > 1, token = ++photoRender
   photo.classList.remove('fs-zoomed'); photoImage.style.width = ''
-  photo.classList.toggle('fs-album', isAlbum)
+
+  photo.classList.toggle('fs-album', isAlbum || photo.dataset.view === 'dish')
   photoControls.hidden = !isAlbum
   delete photoStage.dataset.failed
   const updateCaption = () => {
@@ -159,7 +160,8 @@ function renderPhoto(direction = 0) {
   })
   if (isAlbum) [1, -1].forEach(step => { new Image().src = asset(photoAlbum[(photoPosition + step + photoAlbum.length) % photoAlbum.length].src) })
 }
-function showPhoto(src, caption, album = null, start = 0) {
+function showPhoto(src, caption, album = null, start = 0, view = '') {
+  photo.dataset.view = view
   photoAlbum = album ? [...album] : [{ src, caption }]
   photoPosition = start
   photoGesture = null
@@ -185,7 +187,7 @@ root.querySelectorAll('[data-photo]').forEach(button => button.addEventListener(
     const cards = [...rail.querySelectorAll('[data-photo]')]
     showPhoto(button.dataset.photo, button.dataset.caption, cards.map(card => ({ src: card.dataset.photo, caption: card.dataset.caption })), cards.indexOf(button))
   } else if (album) {
-    const entries = album.codes.map(code => ({ src: code === 3825 ? './img/client-20261113/interior-3825.webp' : `./img/client-20261104/${code}.webp`, caption: album.title }))
+    const entries = album.codes.map(code => ({ src: typeof code === 'string' ? code : code === 3825 ? './img/client-20261113/interior-3825.webp' : `./img/client-20261104/${code}.webp`, caption: album.title }))
     showPhoto(entries[0].src, album.title, entries)
   } else showPhoto(button.dataset.photo, button.dataset.caption)
 }))
@@ -221,8 +223,12 @@ photoStage.addEventListener('pointerup', event => {
   stepPhoto(dx < 0 ? 1 : -1)
 })
 photoStage.addEventListener('pointercancel', () => { photoGesture = null; settlePhoto() })
+photoStage.addEventListener('click', event => {
+  if (photo.classList.contains('fs-album') && event.target === photoStage && performance.now() > ignorePhotoClickUntil) photo.close()
+})
 photo.addEventListener('close', () => {
   photoGesture = null
+  photo.dataset.view = ''
   photoRender++
   photo.classList.remove('fs-photo-loading')
 })
@@ -246,8 +252,18 @@ function zoomPhoto(event) {
   photo.classList.add('fs-zoomed'); photoImage.style.width = `${Math.round(width)}px`
   photoStage.scrollLeft = fx * width - photoStage.clientWidth / 2; photoStage.scrollTop = fy * height - photoStage.clientHeight / 2
 }
+
+function outsidePicture(event) {
+  if (!photo.classList.contains('fs-album') || photo.classList.contains('fs-zoomed')) return false
+  const nw = photoImage.naturalWidth, nh = photoImage.naturalHeight
+  if (!nw || !nh) return false
+  const r = photoImage.getBoundingClientRect(), scale = Math.min(r.width / nw, r.height / nh), fw = nw * scale, fh = nh * scale
+  const x = event.clientX - r.left - (r.width - fw) / 2, y = event.clientY - r.top - (r.height - fh) / 2
+  return x < 0 || y < 0 || x > fw || y > fh
+}
 photoImage.addEventListener('click', event => {
   if (performance.now() < ignorePhotoClickUntil || photoPanMoved) { photoPanMoved = false; return }
+  if (outsidePicture(event)) { photo.close(); return }
   zoomPhoto(event)
 })
 
@@ -326,6 +342,11 @@ function dishImage(card, item) {
   image.src = asset(item.image); image.width = size[0]; image.height = size[1]; image.style.setProperty('--ratio', `${size[0]} / ${size[1]}`)
 
   const frame = node('span', 'fs-dish-ph'); frame.append(image)
+
+  frame.tabIndex = 0; frame.setAttribute('role', 'button'); frame.setAttribute('aria-label', `Открыть фото: ${typo(item.name)}`)
+  const open = event => { event.preventDefault(); event.stopPropagation(); showPhoto(item.image, typo(item.name), null, 0, 'dish') }
+  frame.addEventListener('click', open)
+  frame.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') open(event) })
   image.addEventListener('error', () => { frame.remove(); card.classList.add('is-no-photo') }, { once: true })
   card.append(frame)
 }
@@ -337,21 +358,19 @@ function dishDescription(item) {
   const p = node('p', '')
   if (text) p.append(node('span', 'fs-dish-desc', text))
   if (weight) p.append(node('span', 'fs-dish-weight', weight))
-  const nutrition = dishNutrition(item.nutrition)
+  const nutrition = dishNutrition(item.nutrition, 'span')
   if (nutrition) p.append(nutrition)
   return p
 }
 
-function dishNutrition(data) {
+function dishNutrition(data, tag = 'p') {
   if (!data) return null
   const value = key => { const text = String(data[key] ?? '').trim(); return text || null }
   const macros = ['calories', 'protein', 'fat', 'carbohydrate']
   if (macros.every(key => !value(key) || Number(value(key)) === 0)) return null
   const gram = text => (/[гg]\s*$/i.test(text) || text.includes('/') ? text : `${text}${NB}г`)
-  const rows = [['Ккал', value('calories')], ['Белки', value('protein') && gram(value('protein'))], ['Жиры', value('fat') && gram(value('fat'))], ['Углеводы', value('carbohydrate') && gram(value('carbohydrate'))]].filter(([, shown]) => shown)
-  const box = node('span', 'fs-dish-kbju')
-  for (const [label, shown] of rows) { const row = node('span', 'fs-dish-kbju-row'); row.append(node('span', '', label), node('span', '', shown)); box.append(row) }
-  return box
+  const parts = [value('calories') && `${value('calories')}${NB}ккал`, value('protein') && `белки ${gram(value('protein'))}`, value('fat') && `жиры ${gram(value('fat'))}`, value('carbohydrate') && `углеводы ${gram(value('carbohydrate'))}`].filter(Boolean)
+  return node(tag, 'fs-dish-nutrition', `На${NB}100${NB}г: ${parts.join(', ')}`)
 }
 
 function dishBody(card, item, extra) {
@@ -368,10 +387,11 @@ function dishBody(card, item, extra) {
     desc.addEventListener('click', event => { event.stopPropagation(); toggle() })
     desc.addEventListener('keydown', event => { if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); toggle() } })
   }
-  textBox.append(desc); card.append(textBox)
-  const nutrition = dishNutrition(item.nutrition)
+  textBox.append(desc)
 
-  if (nutrition) { nutrition.prepend(node('span', 'fs-dish-kbju-title', 'Пищевая ценность на\u00a0порцию')); card.append(nutrition) }
+  const nutrition = dishNutrition(item.nutrition)
+  if (nutrition) textBox.append(nutrition)
+  card.append(textBox)
   const row = node('div', 'fs-dish-row'); row.append(...extra); card.append(row)
 }
 function renderCatalog(data, type, takeaway = false) {

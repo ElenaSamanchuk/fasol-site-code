@@ -184,9 +184,8 @@ export function applySiteConfig(site) {
   }
   const address = text(site.venue_address)
   if (address) {
-    const topAddress = root.querySelector('.fs-address a')
     const contactAddress = root.querySelector('#contacts address')
-    if (topAddress) topAddress.textContent = address
+    root.querySelectorAll('[data-venue-address]').forEach(a => { a.textContent = address })
     if (contactAddress) contactAddress.textContent = address
   }
   const hours = workingHours(site)

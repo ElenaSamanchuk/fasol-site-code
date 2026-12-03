@@ -2140,10 +2140,10 @@
       "category": "Дополнительно",
       "categoryCode": 6848,
       "nutrition": {
-        "calories": "152",
-        "protein": "3",
-        "fat": "4",
-        "carbohydrate": "29",
+        "calories": "304",
+        "protein": "5",
+        "fat": "8",
+        "carbohydrate": "57",
         "weight": null,
         "estimated": true
       }
@@ -2411,10 +2411,10 @@
       "category": "Горячие блюда обед",
       "categoryCode": 5483,
       "nutrition": {
-        "calories": "384",
-        "protein": "23",
-        "fat": "26",
-        "carbohydrate": "14",
+        "calories": "320",
+        "protein": "19",
+        "fat": "22",
+        "carbohydrate": "12",
         "weight": "120",
         "estimated": true
       }
@@ -2430,10 +2430,10 @@
       "category": "Горячие блюда обед",
       "categoryCode": 5483,
       "nutrition": {
-        "calories": "255",
-        "protein": "24",
-        "fat": "12",
-        "carbohydrate": "14",
+        "calories": "150",
+        "protein": "14",
+        "fat": "7",
+        "carbohydrate": "8",
         "weight": "170",
         "estimated": true
       }

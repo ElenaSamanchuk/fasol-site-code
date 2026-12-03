@@ -11,9 +11,7 @@ export const heroFrames = [
   { src: './img/client-20261113/interior-3825.webp', desk: '50% 55%', phone: '56% 50%' },
   { src: photo(3827), desk: '50% 50%', phone: '50% 50%' },
   { src: photo(3826), desk: '50% 50%', phone: '42% 50%' },
-  { src: photo(3828), desk: '50% 50%', phone: '50% 50%' },
 
-  { src: photo(3831), desk: '50% 58%', phone: '50% 50%' },
 ]
 
 const phoneFrame = matchMedia('(max-width:600px)')
@@ -49,6 +47,7 @@ function slideshow(container, sources, interval = 6500) {
     overlay.classList.add('is-visible')
     setTimeout(async () => {
       original.src = url; setPos(original, pos); setFit(original, sources[nextIndex])
+      if (sources[nextIndex].alt) original.alt = sources[nextIndex].alt
       try { await original.decode() } catch {}
       overlay.classList.remove('is-visible')
       index = nextIndex; busy = false
@@ -73,9 +72,12 @@ export const barFrames = [
   p30('bar-shaker', '50% 50%', '50% 50%'),
 ]
 
+const p03 = (name, desk = '50% 50%', phone = desk) => ({ src: `./img/client-20261203/${name}.webp`, desk, phone })
 export const kidsFrames = [
-  fresh('kids-4092', '50% 86%', '50% 50%'), room(3834), fresh('kids-4096', '50% 86%', '50% 50%'), fresh('kids-4103', '50% 86%', '50% 50%'), room(3829),
-  fresh('kids-4100', '50% 86%', '50% 50%'), fresh('kids-4093', '50% 86%', '50% 50%'), fresh('kids-4107', '50% 86%', '50% 50%'), room(3816),
+  { ...p03('kids-1-kover'), alt: 'Детская комната «ФаСоль» с цветным ковром и игрушками' },
+  { ...p03('kids-2-tv'), alt: 'Детская комната «ФаСоль» с телевизором' },
+  { ...p03('kids-3-bluda', '72% 50%'), alt: 'Блюда детского меню «ФаСоль»' },
+  { ...p03('kids-4-stulchik', '62% 50%'), alt: 'Детский стульчик за столом в зале «ФаСоль»' },
 ]
 slideshow(root.querySelector('#bar .c-split__image'), barFrames, 7400)
 slideshow(root.querySelector('#kids .c-split__image'), kidsFrames, 7800)

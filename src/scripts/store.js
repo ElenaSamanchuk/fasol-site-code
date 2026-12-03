@@ -61,10 +61,21 @@ export function orderHours(type) {
   return [`Пн–пт ${range(weekday)}`, `сб–вс ${range(weekend)}`]
 }
 
+const serveEnd = { breakfast: 720, lunch: 900, main: 1380 }
+export function menuHours(type) {
+  const range = w => `${clock(w[0])}–${clock(serveEnd[type] ?? w[1])}`
+  const weekday = windowFor(type, 0), weekend = windowFor(type, 5)
+  if (!weekend) return [`Пн–пт ${range(weekday)}`]
+  if (weekday[0] === weekend[0]) return [`Ежедневно ${range(weekday)}`]
+  return [`Пн–пт ${range(weekday)}`, `сб–вс ${range(weekend)}`]
+}
+export const orderUntil = type => `Заказы навынос до\u00a0${clock(windowFor(type, 0)[1])}`
+
 function orderBlock(name, menu, date = new Date()) {
   const soup = soupDayOf(name, menu), { day } = minskNow(date)
   if (soup >= 0 && soup !== day) return `Только ${onDay(soup)}`
-  if (!isOpen(menu, date)) { const when = opensText(menu, date), cut = when.lastIndexOf(' в\u00a0'); return `Доступно ${cut >= 0 ? `${when.slice(0, cut)} с\u00a0${when.slice(cut + 3)}` : when}` }
+
+  if (!isOpen(menu, date)) return 'Недоступно к заказу'
   return ''
 }
 
@@ -80,7 +91,8 @@ export function opensText(type, date = new Date()) {
 }
 export function statusText(type, date = new Date()) {
   if (isOpen(type, date)) return { open: true, text: `Принимаем заказы до\u00a0${clock(windowFor(type, minskNow(date).day)[1])}` }
-  return { open: false, text: `Сейчас закрыто · откроется ${opensText(type, date)}` }
+
+  return { open: false, text: 'Недоступно к заказу' }
 }
 
 const guillemets = text => String(text).replace(/"([^"]+)"/g, '«$1»')
@@ -271,8 +283,16 @@ function flyToBar(image) {
   ], { duration: 620, easing: 'cubic-bezier(.45,0,.25,1)' }).finished.finally(() => ghost.remove())
 }
 let toastTimer
+
+function placeToast() {
+  const r = cartButton.getBoundingClientRect()
+  if (matchMedia('(min-width:601px)').matches && r.width > 0) { toastBox.style.top = `${Math.round(r.bottom + 8)}px`; toastBox.style.right = `${Math.round(document.documentElement.clientWidth - r.right)}px` }
+  else { toastBox.style.top = ''; toastBox.style.right = '' }
+}
+addEventListener('resize', () => { if (toastBox.classList.contains('is-visible')) placeToast() })
 function toast(text) {
   toastBox.textContent = text
+  placeToast()
   toastBox.classList.add('is-visible')
   clearTimeout(toastTimer)
   toastTimer = setTimeout(() => toastBox.classList.remove('is-visible'), 2200)
@@ -307,12 +327,14 @@ export function takeawayChooser(onPick, hrefFor) {
     if (discounted) { const badge = el('span', 'fst-choice-badge', `−${Math.round(DISCOUNT * 100)}\u00a0%`); badge.setAttribute('aria-hidden', 'true'); media.append(badge) }
     const body = el('span', 'fst-choice-body')
     const hours = el('span', 'fst-choice-hours')
-    orderHours(type).forEach((range, index) => { if (index) hours.append(el('span', 'fst-dot', ' · ')); hours.append(el('span', 'fst-nowrap', range)) })
+    menuHours(type).forEach((range, index) => { if (index) hours.append(el('span', 'fst-dot', ' · ')); hours.append(el('span', 'fst-nowrap', range)) })
     body.append(el('span', 'fst-choice-title', menuTitles[type]), hours)
+
+    if (!status.open) body.append(el('span', 'fst-choice-until', orderUntil(type)))
     const state = el('span', `fst-status ${status.open ? 'is-open' : 'is-closed'}`, status.text)
     body.append(state, el('span', 'fst-choice-go', status.open ? 'Выбрать блюда' : 'Посмотреть меню'))
     card.append(media, body)
-    card.setAttribute('aria-label', `${menuTitles[type]}${discounted ? `, скидка ${Math.round(DISCOUNT * 100)} % навынос` : ''}. Приём заказов: ${orderHours(type).join(', ')}. ${status.text}`)
+    card.setAttribute('aria-label', `${menuTitles[type]}${discounted ? `, скидка ${Math.round(DISCOUNT * 100)} % навынос` : ''}. Часы работы: ${menuHours(type).join(', ')}. ${status.open ? '' : `${orderUntil(type).replace('\u00a0', ' ')}. `}${status.text}`)
     if (!hrefFor) card.addEventListener('click', () => onPick(type))
     list.append(card)
   }
@@ -478,7 +500,8 @@ export function decorateCatalog({ type, onBack }) {
   const meta = el('div', 'fst-catalog-meta')
   const status = statusText(type)
 
-  if (schedule) { schedule.classList.add('fst-hours'); schedule.textContent = orderHours(type).join(' · '); meta.append(schedule) }
+  if (schedule) { schedule.classList.add('fst-hours'); schedule.textContent = menuHours(type).join(' · '); meta.append(schedule) }
+  if (!status.open) meta.append(el('span', 'fst-hours fst-until', orderUntil(type)))
   const state = el('span', `fst-status ${status.open ? 'is-open' : 'is-closed'}`, status.text)
   meta.append(state)
   head.append(back, meta)
@@ -499,7 +522,7 @@ export function decorateCatalog({ type, onBack }) {
   const decorate = (section, name, list) => {
 
     if (type !== 'main') list.querySelectorAll('.fs-dish-price').forEach(price => { const old = price.querySelector('s'); if (old) price.textContent = old.textContent })
-    if (list.querySelector('.fs-text-menu-section')) list.prepend(el('p', 'fst-text-note', 'Напитки можно указать в комментарии к заказу — ресторан подтвердит наличие при звонке'))
+    if (list.querySelector('.fs-text-menu-section')) list.prepend(el('p', 'fst-text-note', 'Напитки можно заказать при получении заказа'))
     if (type === 'lunch') decorateSoups(list)
   }
   const result = sectionFeed({ categories, grid, scroller: menuDialog, offset: () => menuDialog.clientTop + (parseFloat(getComputedStyle(categories).top) || 0) + categories.offsetHeight + 24, decorate })
@@ -619,7 +642,7 @@ function renderCart() {
     const info = el('div', 'fst-line-info')
     info.append(el('p', 'fst-line-name', guillemets(row.name)))
 
-    if (off || row.qty > 1) info.append(el('p', 'fst-line-meta', off ? (closed.includes(row.menu) ? `${menuTitles[row.menu]} — можно заказать ${opensText(row.menu)}` : `Суп дня — ${reason.toLocaleLowerCase('ru')}`) : `${fmt(row.price)} × ${row.qty}`))
+    if (off || row.qty > 1) info.append(el('p', 'fst-line-meta', off ? (closed.includes(row.menu) ? `${menuTitles[row.menu]} — недоступно к заказу` : `Суп дня — ${reason.toLocaleLowerCase('ru')}`) : `${fmt(row.price)} × ${row.qty}`))
     const actions = el('div', 'fst-line-actions')
     const item = { id: row.id, name: row.name, price: row.price / 100, image: row.image }
     actions.append(stepper(row.qty, row.name, () => { focusLine(row.id, 'minus'); setQty(item, row.menu, row.qty - 1) }, () => { focusLine(row.id, 'plus'); setQty(item, row.menu, row.qty + 1) }, false, off))

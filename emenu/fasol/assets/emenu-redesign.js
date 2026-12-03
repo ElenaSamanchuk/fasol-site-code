@@ -169,7 +169,8 @@
     if (!state.open && noteHost && !note) { note = document.createElement('p'); note.className = 'fasol-schedule-note'; noteHost.append(note) }
     if (note) {
       const next = !state.open && nextOpening(state.rule)
-      const text = next ? `Доступно ${next.when} с ${next.time}` : state.label
+
+      const text = next ? 'Недоступно к заказу' : state.label
       if (note.textContent !== text) note.textContent = text
       note.hidden = state.open
     }
@@ -215,8 +216,8 @@
     }
     metaBox.querySelector('.fasol-view-hours').textContent = rule.hours
     const status = metaBox.querySelector('.fasol-view-status')
-    const next = !state.open && nextOpening(rule)
-    const text = state.open ? `Принимаем заказы до ${hm(rule.end)}` : `Сейчас закрыто${next ? ` · откроется ${next.when} в ${next.time}` : ''}`
+
+    const text = state.open ? `Принимаем заказы до ${hm(rule.end)}` : 'Недоступно к заказу'
     if (status.textContent !== text) status.textContent = text
     status.classList.toggle('is-open', state.open); status.classList.toggle('is-closed', !state.open)
   }

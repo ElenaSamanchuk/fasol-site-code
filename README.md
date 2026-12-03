@@ -93,8 +93,8 @@ export const METRIKA_ID = '12345678'                // номер счётчик
 
 ```html
 <link rel="stylesheet" href="/fasol/fonts/fonts.css">
-<link rel="stylesheet" href="/fasol/assets/emenu-redesign.css?v=4bcae7ffb2">
-<script defer src="/fasol/assets/emenu-redesign.js?v=4bcae7ffb2"></script>
+<link rel="stylesheet" href="/fasol/assets/emenu-redesign.css?v=27f1a54581">
+<script defer src="/fasol/assets/emenu-redesign.js?v=27f1a54581"></script>
 ```
 
 Тот же фрагмент через `asset()` — в `emenu/laravel/emenu-redesign-head.blade.php`.

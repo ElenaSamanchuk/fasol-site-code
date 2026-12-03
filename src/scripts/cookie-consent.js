@@ -38,10 +38,21 @@ function showBanner() {
   b.addEventListener('click', e => {
     const v = e.target.closest('[data-cookie]')?.dataset.cookie
     if (!v) return
-    write(v); b.remove()
+    write(v); b.remove(); lift()
     if (v === 'all') loadMetrika()
   })
   document.body.append(b)
+
+  const links = document.querySelector('.fs-hero .hero-links')
+  function lift() {
+    if (!links) return
+    links.style.transform = ''
+    if (!b.isConnected) return
+    const over = links.getBoundingClientRect().bottom + scrollY + 12 - b.getBoundingClientRect().top
+    if (over > 0) links.style.transform = `translateY(${-Math.ceil(over)}px)`
+  }
+  lift(); addEventListener('resize', lift); addEventListener('load', lift)
+  if (document.fonts?.ready) document.fonts.ready.then(lift)
 }
 
 const bannerWanted = isProduction || new URLSearchParams(location.search).has('cookie-banner')
