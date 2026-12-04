@@ -1915,7 +1915,7 @@ html[data-v] #fasol-site .hero-links > .fs-solid {
 html[data-v] #fasol-site .hero-links > [data-takeaway] {
   grid-area: 1 / 2 !important;
   background: rgba(44, 13, 23, .72) !important;
-  border: 2px solid #ff7b99 !important;
+  border: 2px solid var(--fs-wine) !important;
   color: #fff6ef;
 }
 
