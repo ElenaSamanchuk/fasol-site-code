@@ -1811,6 +1811,9 @@ html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .f
 html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .fs-dishes .fs-dish>.fs-dish-text>.fs-dish-desc{margin:6px 0 0!important;padding:0!important}
 
 html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .fs-dishes .fs-dish .fs-dish-row .fst-stepper{margin-right:0!important}
+@media(max-width:600px){
+  html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .fs-dishes .fs-dish .fs-dish-row .fst-buy>:is(.fst-add,.fst-stepper){margin-top:0}
+}
 
 html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .fs-dishes .fs-dish .fs-dish-row{min-width:0}
 html[data-v] #fasol-site #fs-menu-dialog[data-catalog-style=b][data-card="4"] .fs-dishes .fs-dish .fs-dish-row>.fs-dish-price{flex:1 1 auto;min-width:0;flex-wrap:wrap!important;row-gap:2px}
